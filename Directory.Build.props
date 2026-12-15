@@ -46,6 +46,9 @@
        needs Windows; a test of Windows-only code says so, see tests/UrDeck.Engine.Tests/Support/WindowsOnlyAttributes.cs). Never packed. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <TargetFramework>$(UrDeckTfm)</TargetFramework>
+    <!-- xunit v3 test projects are executables. It must be said here: restore does not import the package targets that would set it, so it
+         sees a library and skips the apphost pack, and the build fails on a machine that does not already have that pack. -->
+    <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
