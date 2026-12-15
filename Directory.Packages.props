@@ -22,7 +22,7 @@
     <PackageVersion Include="Microsoft.Windows.CsWinRT" Version="2.1.6" />
     <PackageVersion Include="Microsoft.Windows.SDK.NET.Ref" Version="10.0.19041.87" />
     <!-- UrDeck.Analyzer must not reference a newer Roslyn than the compiler of the SDK that builds with it (SDK 11.0.1xx has 5.12). -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
