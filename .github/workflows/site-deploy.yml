@@ -31,7 +31,7 @@ jobs:
         with:
           ref: main
 
-      # v6.1.3. Installs with npm ci, runs `npm run build` (with the site's checks) and uploads the Pages artifact.
+      # v6.1.4. Installs with npm ci, runs `npm run build` (with the site's checks) and uploads the Pages artifact.
       - uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5
         with:
           path: site
