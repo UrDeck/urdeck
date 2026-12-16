@@ -78,6 +78,10 @@ jobs:
       - name: Restore
         run: dotnet restore urdeck.slnx
 
+      # The release workflow needs vpk from dotnet-tools.json; a manifest that does not restore fails here, not at release time.
+      - name: Restore tools
+        run: dotnet tool restore
+
       - name: Format
         run: dotnet format urdeck.slnx --no-restore --verify-no-changes --severity warn
 
