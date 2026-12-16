@@ -25,7 +25,8 @@ stays, with no first-party provider using it; whether to keep it is a separate d
 ### Modified Capabilities
 
 - `provider-steam`: identity and settings, who I am, connected readings, privacy; the connection lifetime requirement is
-  replaced by the API key requirement.
+  replaced by the API key requirement; availability no longer speaks of a sign-in.
+- `widget-steam`: the notice without a key, and where a tap on a setup notice leads.
 
 ## Impact
 

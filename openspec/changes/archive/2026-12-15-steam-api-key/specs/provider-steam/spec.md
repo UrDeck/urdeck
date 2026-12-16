@@ -6,7 +6,7 @@ SDK and offers no sign-in. It declares one secret, `apiKey` (the user's own Stea
 `steamId` (a SteamID64; empty means the account Steam is signed in to on this PC). Neither is required: the provider is ready
 without them. Its sampling interval defaults to 60 seconds with a minimum of 30.
 
-#### Scenario: Nothing required
+#### Scenario: Nothing to fill in
 - **WHEN** the user opens Steam in the Providers section
 - **THEN** it shows a Web API key field, an optional SteamID field and the sampling interval, and no Connect button
 
@@ -46,7 +46,7 @@ game.
 - **WHEN** a stats slot shows `steam:friends/playing` and three friends are in a game
 - **THEN** it shows 3 playing
 
-#### Scenario: No key
+#### Scenario: Not connected
 - **WHEN** the List widget shows `steam:friends/online` before a key is set
 - **THEN** it shows "Steam needs setup"
 
@@ -68,6 +68,25 @@ game names or the key to the log.
 #### Scenario: The log of a busy evening
 - **WHEN** friends come online and start games while the deck shows them
 - **THEN** the log has no name, game, SteamID or key, only state changes, counts and errors
+
+### Requirement: Steam Is Available When The Client Is Installed
+The Steam provider MUST declare itself available on a PC where the Steam client is installed (a Steam path is recorded)
+and not available otherwise. It is ready whenever it is available: no key is needed for it to be offered, since its local
+readings work without one, and its friends readings keep saying Steam needs setup. When it is not available its guidance
+says Steam is not installed and links to Steam's download page. Whether Steam is installed is decided again when readiness
+is next asked, so installing Steam is noticed without restarting the host.
+
+#### Scenario: Not installed
+- **WHEN** the Steam client is not installed
+- **THEN** the pickers offer no Steam readings and the Providers section lists Steam as not available, with "Get Steam"
+
+#### Scenario: Installed, not signed in
+- **WHEN** the Steam client is installed and no Web API key is set
+- **THEN** Steam's readings are offered in the pickers, its local readings work, and its friends readings say Steam needs setup
+
+#### Scenario: Installed after the host started
+- **WHEN** the user installs Steam while UrDeck runs and then opens the picker
+- **THEN** Steam is offered without restarting UrDeck
 
 ## REMOVED Requirements
 
