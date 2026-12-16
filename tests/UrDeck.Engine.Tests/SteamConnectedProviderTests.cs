@@ -49,7 +49,7 @@ public sealed class SteamConnectedProviderTests : IDisposable
         await _provider.SampleAsync(CancellationToken.None);
 
         foreach (string path in AllConnected)
-            Assert.Equal("Connect Steam in Settings", _sink.Latest[path].Reason);
+            Assert.Equal("Steam needs setup", _sink.Latest[path].Reason);
         Assert.Empty(_web.Calls);
     }
 

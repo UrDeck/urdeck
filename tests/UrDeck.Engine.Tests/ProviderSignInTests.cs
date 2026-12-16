@@ -170,7 +170,7 @@ public sealed class ProviderSignInTests : IDisposable
         Provider.SignIn = (_, _, _) => Task.FromResult(Approved());
         _hub.Subscribe(["steam:a"]);
         Assert.True(Wait(() => _hub.Read("steam:a").State == ReadingState.Unavailable));
-        Assert.Equal("Connect Steam in Settings", _hub.Read("steam:a").Reason);
+        Assert.Equal("Steam needs setup", _hub.Read("steam:a").Reason);
 
         var session = _signIn.Start("steam", NoValues);
         var final = await session.Completion.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
@@ -435,7 +435,7 @@ public sealed class ProviderSignInTests : IDisposable
         Assert.Equal("", result.Hint);
         Assert.Equal("tok", Provider.SignOuts.Single().RefreshToken!.Reveal());
         Assert.Null(_backend.Read("steam", "refreshToken"));
-        Assert.True(Wait(() => _hub.Read("steam:a").Reason == "Connect Steam in Settings"));
+        Assert.True(Wait(() => _hub.Read("steam:a").Reason == "Steam needs setup"));
         Assert.Contains("Sign-out steam: service told", Lines());
     }
 
@@ -517,6 +517,6 @@ public sealed class ProviderSignInTests : IDisposable
         _hub.Subscribe(["steam:a"]);
 
         Assert.True(Wait(() => _hub.Read("steam:a").State == ReadingState.Unavailable));
-        Assert.Equal("Connect Steam in Settings", _hub.Read("steam:a").Reason);
+        Assert.Equal("Steam needs setup", _hub.Read("steam:a").Reason);
     }
 }

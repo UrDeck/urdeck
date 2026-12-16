@@ -36,7 +36,7 @@ When a Web API key is set, the provider MUST offer:
 - `friends/playing` (list): the same rows, only friends playing a game; unit "playing", empty text "Nobody is playing"
 
 They come from Steam's documented Web API (`ISteamUser/GetFriendList`, `GetPlayerSummaries`) with the user's key. Without a
-key, these readings are unavailable with the reason `Connect Steam in Settings`. When the account's friends list is private,
+key, these readings are unavailable with the reason `Steam needs setup`. When the account's friends list is private,
 `friends/online` and `friends/playing` are unavailable with `Your Steam friends list is private; make it public to show friends`
 and `me/state` and `me/avatar` still work. Friends Steam does not report on are treated as offline. A game's name is taken from
 this PC when the game is installed, otherwise from Steam's store by its id once and cached; until it is known the row has no
@@ -48,7 +48,7 @@ game.
 
 #### Scenario: No key
 - **WHEN** the List widget shows `steam:friends/online` before a key is set
-- **THEN** it shows "Connect Steam in Settings"
+- **THEN** it shows "Steam needs setup"
 
 #### Scenario: Private friends list
 - **WHEN** the key is valid and the account's friends list is private

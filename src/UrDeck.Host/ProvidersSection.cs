@@ -7,6 +7,7 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using UrDeck.Engine.Diagnostics;
+using UrDeck.Engine.Editor;
 using UrDeck.Engine.Secrets;
 using UrDeck.Engine.Settings;
 using UrDeck.Host.Editor;
@@ -31,6 +32,7 @@ internal sealed class ProvidersSection
     private readonly StackPanel _root = new() { Spacing = 12 };
     private readonly ScrollViewer _scroll;
     private readonly Dictionary<string, bool> _expanded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Expander> _expanders = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _messages = new(StringComparer.Ordinal);
     private CancellationTokenSource? _closing = new();
 
@@ -56,6 +58,28 @@ internal sealed class ProvidersSection
         _root.Children.Clear();
     }
 
+    /// <summary>
+    /// Expands the provider asked for and scrolls it into view with the keyboard focus on it. An id that names no loaded provider
+    /// leaves the section as it is (and logs one line, see <see cref="ProviderFocus"/>).
+    /// </summary>
+    public void Focus(string providerId)
+    {
+        if (_closing == null)
+            return;
+        string? id = ProviderFocus.Resolve(_expanders.Keys, providerId);
+        if (id == null || !_expanders.TryGetValue(id, out var expander))
+            return;
+
+        expander.IsExpanded = true;
+        _expanded[id] = true;
+        // After the section has been laid out (it may have just been put on screen) and the body has opened.
+        _owner.DispatcherQueue.TryEnqueue(() =>
+        {
+            expander.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 0 });
+            expander.Focus(FocusState.Programmatic);
+        });
+    }
+
     private void Rebuild()
     {
         if (_closing == null)
@@ -63,6 +87,7 @@ internal sealed class ProvidersSection
 
         DisposeViews();
         _root.Children.Clear();
+        _expanders.Clear();
         _root.Children.Add(new TextBlock { Text = "Providers", FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 0) });
         _root.Children.Add(new TextBlock
         {
@@ -98,6 +123,7 @@ internal sealed class ProvidersSection
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             IsExpanded = _expanded.TryGetValue(form.ProviderId, out bool open) ? open : form.Status is { IsReady: false },
         };
+        _expanders[form.ProviderId] = expander;
         expander.Expanding += (_, _) => _expanded[form.ProviderId] = true;
         expander.Collapsed += (_, _) => _expanded[form.ProviderId] = false;
         return expander;

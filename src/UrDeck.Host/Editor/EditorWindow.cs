@@ -249,11 +249,13 @@ internal sealed class EditorWindow : Window
             _nav.SelectedItem = _themeItem;
     }
 
-    /// <summary>"Set up" in the picker or a form: shows the Providers section.</summary>
-    private void ShowProviders(string providerId)
+    /// <summary>"Set up" in the picker or a form, and the settings launch target: shows the Providers section on that provider.</summary>
+    public void ShowProviders(string providerId)
     {
-        if (!_closed)
-            _nav.SelectedItem = _providersItem;
+        if (_closed)
+            return;
+        _nav.SelectedItem = _providersItem;
+        _providers.Focus(providerId);
     }
 
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)

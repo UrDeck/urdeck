@@ -62,6 +62,7 @@ public partial class App : Application
                     ToggleAutostart();
             },
         };
+        _host.Plugins.Launcher.ProviderSettingsHandler = OpenProviderSettings;
         _window.Closed += (_, _) =>
         {
             // Quitting closes Settings too: it holds the host, which is disposed next.
@@ -166,6 +167,19 @@ public partial class App : Application
         settings.Open();
         if (welcome)
             settings.ShowWelcome();
+    }
+
+    /// <summary>
+    /// A widget's tap on <c>urdeck://settings/providers/&lt;id&gt;</c>: the editor (opened if it is closed, brought forward if not)
+    /// on that provider in the Providers section.
+    /// </summary>
+    private bool OpenProviderSettings(string providerId)
+    {
+        OpenSettings();
+        if (_settings is null)
+            return false;
+        _settings.ShowProviders(providerId);
+        return true;
     }
 
     /// <summary>Shows the data folder in File Explorer, creating it first if it is missing; a failure is logged.</summary>
