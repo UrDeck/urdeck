@@ -77,10 +77,10 @@ import Base from '../layouts/Base.astro';
         <td>One request per tap on a widget that switches something; the list when a reading names an entity that does not exist, when you test the connection, or with <code>urdeck-cli readings browse</code>.</td>
       </tr>
       <tr>
-        <th scope="row">Steam sign-in and friends</th>
+        <th scope="row">Steam friends and state</th>
         <td>Steam (<code>api.steampowered.com</code>)</td>
-        <td>The sign-in you approve in the Steam app, then the token Steam gave you to renew its access and to ask for your friend list and your friends' states. No key, no password.</td>
-        <td>Only after you connect Steam, and only while a Steam reading of your friends or your state is on the screen: about once a minute, the friend list every ten minutes.</td>
+        <td>Your own Steam Web API key and your SteamID, to ask for your friend list and for your state and your friends' states. No password.</td>
+        <td>Only after you add a key, and only while a Steam reading of your friends or your state is on the screen: about once a minute, the friend list every ten minutes.</td>
       </tr>
       <tr>
         <th scope="row">Steam game names</th>
@@ -92,7 +92,7 @@ import Base from '../layouts/Base.astro';
         <th scope="row">Steam avatars</th>
         <td>Steam (<code>avatars.fastly.steamstatic.com</code>)</td>
         <td>A request for the picture of each friend in the list shown, by its hash.</td>
-        <td>Once per picture, then kept (at most 300 pictures). Only after you connect Steam.</td>
+        <td>Once per picture, then kept (at most 300 pictures). Only after you add a key.</td>
       </tr>
     </tbody>
   </table>
@@ -171,7 +171,7 @@ import Base from '../layouts/Base.astro';
     <li><strong>Update check:</strong> add <code>"updates": "off"</code> to <code>urdeck-config.json</code>. A copy you built yourself or ran from a folder never checks.</li>
     <li><strong>Place search and forecast:</strong> do not use a weather widget. Without one, the weather provider makes no request.</li>
     <li><strong>Site icons:</strong> give the shortcut an <code>icon</code> of its own (a local image file), or point it at something that is not a web address. A shortcut with its own icon makes no request.</li>
-    <li><strong>Steam:</strong> do not connect it, or choose Disconnect, which ends the session at Steam and deletes the token. Without a connection the Steam card reads only your PC and sends nothing.</li>
+    <li><strong>Steam:</strong> do not add a Web API key, or clear the one you saved. Without a key the Steam card reads only your PC and sends nothing.</li>
     <li><strong>Home Assistant:</strong> do not set it up, or remove its readings from your pages. Without a Home Assistant reading on the screen, no connection is open.</li>
   </ul>
   <p>

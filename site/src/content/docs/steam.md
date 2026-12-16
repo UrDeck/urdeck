@@ -51,7 +51,7 @@ for your Steam password and does not sign in to your account: the key only reads
 | `steam:friends/online` | A list: the friends who are not offline, the ones in a game first, then by name, with their game, state, avatar and a link to their profile. |
 | `steam:friends/playing` | The same rows, only the friends playing a game. |
 
-Before you add a key, these readings say `Connect Steam in Settings`. If Steam refuses the key they say
+Before you add a key, these readings say `Steam needs setup`. If Steam refuses the key they say
 `Steam rejected the API key; check it in Settings` and UrDeck stops asking Steam until you change the key. If the friend list is
 private, `friends/online` and `friends/playing` say `Your Steam friends list is private; make it public to show friends` and your
 own state still shows. A friend Steam does not report on counts as offline. A friend's game is named from your own games when you

@@ -45,14 +45,14 @@ progress bar instead of my state, at 2x1 and larger.
 - **THEN** the card's second line shows the game's name with 43 % and a progress bar
 
 ### Requirement: Steam Widget States
-The widget MUST stay useful before Steam is connected: the card shows what the PC knows (name, game, art, downloads) and
-the friends area shows "Connect Steam in Settings" in a muted line. With Steam closed the card shows my name and "Steam is
+The widget MUST stay useful without a Web API key: the card shows what the PC knows (name, game, art, downloads) and
+the friends area shows "Steam needs setup" in a muted line. With Steam closed the card shows my name and "Steam is
 not running". An empty friends list shows the list's empty text. A stale reading is drawn with the theme's stale
 treatment, as elsewhere.
 
 #### Scenario: Not connected at 4x2
-- **WHEN** the widget is 4x2 and Steam is not connected
-- **THEN** the card shows my name and game, and the friends area shows "Connect Steam in Settings"
+- **WHEN** the widget is 4x2 and no Web API key is set
+- **THEN** the card shows my name and game, and the friends area shows "Steam needs setup"
 
 #### Scenario: Nobody online
 - **WHEN** no friend is online
@@ -60,8 +60,8 @@ treatment, as elsewhere.
 
 ### Requirement: Steam Widget Taps
 A tap on the card MUST open the Steam client's friends list (`steam://open/friends`); a tap on a friend opens the friend's
-profile; a tap on a recent game opens it in the library. Taps go through the launcher, and nothing is sent to Steam's
-servers.
+profile; a tap on a recent game opens it in the library. A notice that Steam needs setup leads to Steam's settings instead
+(see provider-steam). Taps go through the launcher, and nothing is sent to Steam's servers.
 
 #### Scenario: Tap a friend
 - **WHEN** the user taps a friend in the list

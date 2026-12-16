@@ -35,7 +35,7 @@ public sealed partial record ProviderDescriptor(
     public string MissingSettingMessage { get; init; } = "";
 
     /// <summary>What a reading says while the provider's sign-in has not been made.</summary>
-    public string ConnectReason => $"Connect {Name} in Settings";
+    public string ConnectReason => $"{Name} needs setup";
 
     /// <summary>Whether the provider offers a sign-in (an instance is made to ask; a provider that fails to construct offers none).</summary>
     public bool OffersSignIn

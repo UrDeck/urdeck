@@ -7,6 +7,7 @@ using UrDeck.Sdk;
 using UrDeck.Sdk.Components;
 using UrDeck.Sdk.Data;
 using UrDeck.Sdk.Input;
+using UrDeck.Sdk.Launch;
 
 namespace UrDeck.Widgets.Steam;
 
@@ -14,7 +15,7 @@ namespace UrDeck.Widgets.Steam;
 /// A card for Steam: who I am and what I am playing (or downloading), and below it the friends who are online or playing and,
 /// at the largest size, the games I played lately. Everything comes from the Steam provider's readings: what this PC knows works
 /// without connecting, the friends after Connect Steam. It draws no card, names no font and takes every colour from the theme.
-/// A tap opens the Steam client: the friends list from the card, a friend's profile, a game in the library.
+/// A tap opens the Steam client: the friends list from the card, a friend's profile, a game in the library; a tap on a notice that Steam needs setup opens Steam's page in the editor.
 /// </summary>
 [Widget("Steam", "Shows what you are playing, your friends who are online or playing, and downloads", Id = "urdeck.widgets.steam")]
 [WidgetSize(1, 1)]
@@ -28,8 +29,11 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
 {
     public const string FriendsTarget = "steam://open/friends";
 
+    /// <summary>Where a tap on a "Steam needs setup" notice goes: Steam's page in the editor, never the Steam client.</summary>
+    public static readonly string SettingsTarget = LaunchTarget.ProviderSettings("steam");
+
     private const string Prefix = "steam:";
-    private const string NotConnected = "Connect Steam in Settings";
+    private const string NotConnected = "Steam needs setup";
 
     /// <summary>The readings the card and the friends need at any size.</summary>
     private static readonly string[] CardReadings =
@@ -47,6 +51,8 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
     private SKRect _friendsBody = SKRect.Empty;
     private SKRect _recentBody = SKRect.Empty;
     private string _imageSource = "";
+    private bool _cardSetup;
+    private bool _friendsSetup;
 
     public override IReadOnlyCollection<string> Subscriptions => _subscriptions;
 
@@ -102,8 +108,11 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
         _card = rect;
         _friendsBody = SKRect.Empty;
         _recentBody = SKRect.Empty;
+        _friendsSetup = false;
 
         var me = Me();
+        // A notice in the card (Steam not installed, or no friends known at 1x1/2x1 before connecting) leads to Steam's settings.
+        _cardSetup = me.ClientProblem.Length > 0 || (Config.Height <= 1 && !me.FriendsKnown && NeedsSetup(me.FriendsProblem));
         if (Config.Width <= 1 && Config.Height <= 1)
         {
             DrawCompact(canvas, theme, rect, me);
@@ -133,6 +142,13 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
             DrawFriends(canvas, theme, body, context);
         }
     }
+
+    /// <summary>
+    /// Whether a notice is about something the editor can fix (no key, a refused key, no SteamID). A private friends list is
+    /// changed in Steam, so its notice leads nowhere.
+    /// </summary>
+    private static bool NeedsSetup(string reason) =>
+        reason.EndsWith("needs setup", StringComparison.Ordinal) || reason.EndsWith("in Settings", StringComparison.Ordinal);
 
     // What the card shows
 
@@ -291,6 +307,7 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
         if (reading.State == ReadingState.Unavailable)
         {
             ClearFriends();
+            _friendsSetup = NeedsSetup(Reason(reading, NotConnected));
             TextLine.Draw(canvas, theme, body, Reason(reading, NotConnected), TextStep.Label, TextEmphasis.Muted, overflow: TextOverflow.Ellipsis);
             return;
         }
@@ -480,10 +497,12 @@ public class SteamWidget : Widget<SteamConfig>, ITapTarget, IDisposable
     private string? TargetAt(SKPoint point)
     {
         if (_friendsBody.Contains(point))
-            return RowLink(_friends, _friendsFed, point);
+            return _friendsSetup ? SettingsTarget : RowLink(_friends, _friendsFed, point);
         if (_recentBody.Contains(point))
             return RowLink(_recent, _recentFed, point);
-        return _card.Contains(point) ? FriendsTarget : null;
+        if (!_card.Contains(point))
+            return null;
+        return _cardSetup ? SettingsTarget : FriendsTarget;
     }
 
     private static string? RowLink(TextList list, ReadingList? fed, SKPoint point)

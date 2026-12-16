@@ -212,7 +212,7 @@ public sealed class ListWidgetTests : IDisposable
     [Fact]
     public void AnUnavailableReading_ShowsItsReason()
     {
-        var (a, _) = Widget(Reading.Unavailable("Connect Steam in Settings"), Description());
+        var (a, _) = Widget(Reading.Unavailable("Steam needs setup"), Description());
         using var connect = Paint(a);
         var (b, _) = Widget(Reading.Unavailable("Steam is offline"), Description());
         using var offline = Paint(b);

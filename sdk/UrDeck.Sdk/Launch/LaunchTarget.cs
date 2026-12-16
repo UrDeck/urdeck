@@ -34,7 +34,37 @@ public enum LaunchTargetKind
 /// </param>
 public readonly record struct LaunchTarget(LaunchTargetKind Kind, string Text, string DisplayName)
 {
+    private const string ProviderSettingsPrefix = "urdeck://settings/providers/";
+
     public bool IsValid => Kind != LaunchTargetKind.Invalid;
+
+    /// <summary>
+    /// The target that opens the editor on a provider's page (Providers section, that provider focused). The host answers it
+    /// itself, so a widget names a provider and never the editor. The id is escaped, so any text is safe.
+    /// </summary>
+    public static string ProviderSettings(string providerId) => ProviderSettingsPrefix + System.Uri.EscapeDataString(providerId ?? "");
+
+    /// <summary>
+    /// Whether <paramref name="target"/> is a provider-settings target (see <see cref="ProviderSettings"/>), and the provider
+    /// id it names (unescaped; empty when it names none). Touches neither the disk nor the network and never throws.
+    /// </summary>
+    public static bool TryParseProviderSettings(string? target, out string providerId)
+    {
+        providerId = "";
+        string text = target?.Trim() ?? "";
+        if (!text.StartsWith(ProviderSettingsPrefix, StringComparison.OrdinalIgnoreCase))
+            return false;
+        try
+        {
+            providerId = System.Uri.UnescapeDataString(text[ProviderSettingsPrefix.Length..].TrimEnd('/'));
+        }
+        catch (UriFormatException)
+        {
+            providerId = "";
+        }
+
+        return true;
+    }
 
     /// <summary>Classifies <paramref name="target"/>. Touches neither the disk nor the network and never throws.</summary>
     public static LaunchTarget Parse(string? target)

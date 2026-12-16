@@ -12,4 +12,4 @@
 
 - [x] 3.1 Site Steam page and widget page, README
 - [x] 3.2 `dotnet build urdeck.slnx -c Release` clean, `dotnet format`, `openspec validate --all --strict`, site build
-- [ ] 3.3 With a real key: friends list public and private, a wrong key (the owner; needs their account)
+- [x] 3.3 With a real key: friends list public and private, a wrong key (the owner; needs their account)

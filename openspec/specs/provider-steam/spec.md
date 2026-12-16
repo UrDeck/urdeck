@@ -5,12 +5,13 @@ TBD - created by archiving change steam-provider. Update Purpose after archive.
 ## Requirements
 ### Requirement: Steam Provider Identity
 The system MUST provide a first-party provider with the id `steam` and the display name Steam. It references only the
-SDK, offers a sign-in (see provider-sign-in) and declares one secret, `refreshToken`, set by sign-in. It has no other
-setting the user must fill in; its sampling interval defaults to 60 seconds with a minimum of 30.
+SDK and offers no sign-in. It declares one secret, `apiKey` (the user's own Steam Web API key), and one optional setting,
+`steamId` (a SteamID64; empty means the account Steam is signed in to on this PC). Neither is required: the provider is ready
+without them. Its sampling interval defaults to 60 seconds with a minimum of 30.
 
 #### Scenario: Nothing to fill in
 - **WHEN** the user opens Steam in the Providers section
-- **THEN** it shows Connect and the sampling interval, and no field for a key or a SteamID
+- **THEN** it shows a Web API key field, an optional SteamID field and the sampling interval, and no Connect button
 
 ### Requirement: Local Steam Readings
 On Windows, the provider MUST offer these readings from Steam's registry values and files on this PC, with no sign-in and
@@ -42,17 +43,22 @@ no network:
 - **THEN** every local reading works
 
 ### Requirement: Who I Am
-The provider MUST take the account from this PC: the account signed in to the running Steam client, or, while Steam does
-not run, the most recent account in Steam's login file. When the connected account (from the sign-in) differs from the
-client's account, the connected readings are those of the connected account, the local ones those of the client, and the
-log says once that the two differ, without naming either.
+The provider MUST take the local account from this PC: the account signed in to the running Steam client, or, while Steam does
+not run, the most recent account in Steam's login file. The connected readings are those of the configured `steamId`, or of the
+local account when it is empty. When the configured account differs from the client's account, the local readings stay the
+client's and the log says once that the two differ, without naming either. With no `steamId` and no local account, the
+connected readings are unavailable with `Enter your SteamID in Settings`.
 
 #### Scenario: Steam closed
 - **WHEN** Steam is not running
 - **THEN** `client/running` is off, `me/game` is empty and `me/name` is the most recent account's persona name
 
+#### Scenario: No account to ask about
+- **WHEN** a Web API key is set, `steamId` is empty and Steam is not installed
+- **THEN** the connected readings say `Enter your SteamID in Settings` and Steam's servers are not called
+
 ### Requirement: Connected Steam Readings
-After the user connects Steam, the provider MUST offer:
+When a Web API key is set, the provider MUST offer:
 
 - `me/state` (text): Online, Away, Busy, Snooze, Looking to trade, Looking to play or Offline
 - `me/avatar` (text): the path of my avatar in the cache, empty when there is none
@@ -61,38 +67,29 @@ After the user connects Steam, the provider MUST offer:
   (`steam://url/SteamIDPage/<steamid>`); unit "online", empty text "No friends online"
 - `friends/playing` (list): the same rows, only friends playing a game; unit "playing", empty text "Nobody is playing"
 
-Before connecting, these readings are unavailable with the reason `Connect Steam in Settings`. Friends Steam does not
-report on are treated as offline. A game's name is taken from this PC when the game is installed, otherwise from Steam's
-store by its id once and cached; until it is known the row has no game.
+They come from Steam's documented Web API (`ISteamUser/GetFriendList`, `GetPlayerSummaries`) with the user's key. Without a
+key, these readings are unavailable with the reason `Steam needs setup`. When the account's friends list is private,
+`friends/online` and `friends/playing` are unavailable with `Your Steam friends list is private; make it public to show friends`
+and `me/state` and `me/avatar` still work. Friends Steam does not report on are treated as offline. A game's name is taken from
+this PC when the game is installed, otherwise from Steam's store by its id once and cached; until it is known the row has no
+game.
 
 #### Scenario: Friends playing in the stats widget
 - **WHEN** a stats slot shows `steam:friends/playing` and three friends are in a game
 - **THEN** it shows 3 playing
 
 #### Scenario: Not connected
-- **WHEN** the List widget shows `steam:friends/online` before Steam is connected
-- **THEN** it shows "Connect Steam in Settings"
+- **WHEN** the List widget shows `steam:friends/online` before a key is set
+- **THEN** it shows "Steam needs setup"
+
+#### Scenario: Private friends list
+- **WHEN** the key is valid and the account's friends list is private
+- **THEN** `me/state` shows my state and the friends readings say the friends list is private
 
 #### Scenario: A friend starts a game
 - **WHEN** a friend starts a game
 - **THEN** within one sampling interval the friend moves to the top of `friends/online` with the game's name, and appears
   in `friends/playing`
-
-### Requirement: Steam Connection Lifetime
-The provider MUST keep its connection without the user: it renews its access before it expires and stores a renewed
-sign-in token itself (see provider-secrets, "A Provider Renews Its Own Secret"). When Steam rejects the sign-in token,
-the connected readings become unavailable with `Steam sign-in expired; connect Steam again in Settings`, and the provider
-calls Steam no more until the token changes. When Steam cannot be reached, the connected readings are stale with their
-last values and the provider retries with the usual back-off. On Disconnect the provider ends the session at Steam when
-it can (see provider-sign-in, "Sign-Out").
-
-#### Scenario: A week later
-- **WHEN** the deck has run for seven days after the user connected Steam once
-- **THEN** friends' readings still arrive and the user was never asked to connect again
-
-#### Scenario: Session removed in the Steam app
-- **WHEN** the user removes UrDeck from the authorized devices in the Steam app
-- **THEN** the connected readings say the sign-in expired, and local readings keep working
 
 ### Requirement: Steam Provider Cost
 The provider MUST do only the work its subscribed readings need. It MUST NOT watch the registry while no `me/` or
@@ -125,13 +122,14 @@ makes the local readings unavailable with the reason `Steam is not installed on 
 - **THEN** `steam:me/game` is unavailable with the reason `Steam is not installed on this PC`
 
 ### Requirement: Steam Privacy
-The provider MUST send nothing before the user connects Steam. After connecting it sends requests only to
-`api.steampowered.com`, `store.steampowered.com` (a game's name by its id) and Steam's avatar host, and only while a
-connected reading is shown. It MUST NOT write persona names, account names, SteamIDs, game names or tokens to the log.
+The provider MUST send nothing before the user sets a Web API key. After that it sends requests only to
+`api.steampowered.com` (the friend list and states, with the key), `store.steampowered.com` (a game's name by its id) and
+Steam's avatar host, and only while a connected reading is shown. It MUST NOT write persona names, account names, SteamIDs,
+game names or the key to the log.
 
 #### Scenario: The log of a busy evening
 - **WHEN** friends come online and start games while the deck shows them
-- **THEN** the log has no name, game or SteamID, only state changes, counts and errors
+- **THEN** the log has no name, game, SteamID or key, only state changes, counts and errors
 
 ### Requirement: Steam Provider Samples
 The provider MUST carry sample data covering every reading: a fictional persona playing a fictional game, fictional
@@ -145,20 +143,48 @@ names no real game or person.
 
 ### Requirement: Steam Is Available When The Client Is Installed
 The Steam provider MUST declare itself available on a PC where the Steam client is installed (a Steam path is recorded)
-and not available otherwise. It is ready whenever it is available: the Connect step is not needed for it to be offered,
-since its local readings work without it, and its friends readings keep saying they need the sign-in. When it is not
-available its guidance says Steam is not installed and links to Steam's download page. Whether Steam is installed is
-decided again when readiness is next asked, so installing Steam is noticed without restarting the host.
+and not available otherwise. It is ready whenever it is available: no key is needed for it to be offered, since its local
+readings work without one, and its friends readings keep saying Steam needs setup. When it is not available its guidance
+says Steam is not installed and links to Steam's download page. Whether Steam is installed is decided again when readiness
+is next asked, so installing Steam is noticed without restarting the host.
 
 #### Scenario: Not installed
 - **WHEN** the Steam client is not installed
 - **THEN** the pickers offer no Steam readings and the Providers section lists Steam as not available, with "Get Steam"
 
 #### Scenario: Installed, not signed in
-- **WHEN** the Steam client is installed and the user has not connected Steam
-- **THEN** Steam's readings are offered in the pickers, its local readings work, and its friends readings say Steam needs setup (see provider-sign-in)
+- **WHEN** the Steam client is installed and no Web API key is set
+- **THEN** Steam's readings are offered in the pickers, its local readings work, and its friends readings say Steam needs setup
 
 #### Scenario: Installed after the host started
 - **WHEN** the user installs Steam while UrDeck runs and then opens the picker
 - **THEN** Steam is offered without restarting UrDeck
+
+### Requirement: The Steam Widget Leads To Steam's Settings
+When a part of the Steam widget cannot be shown because Steam needs setup (no API key or a refused one, not installed), its
+notice MUST say so in the provider's wording and a tap on the notice MUST open Steam in the Providers section (see
+launcher). The tap MUST NOT start the Steam client. Where the widget shows real data, its taps keep their meaning: a
+friend's profile, a game, the friends list.
+
+#### Scenario: Not connected
+- **WHEN** Steam is installed and has no API key and the user taps the friends area
+- **THEN** the editor opens on Steam in the Providers section, and the Steam client is not started
+
+#### Scenario: Not installed
+- **WHEN** Steam is not installed and the user taps the notice
+- **THEN** the editor opens on Steam's page, which says Steam is not installed and links to the download
+
+#### Scenario: Connected
+- **WHEN** Steam is connected and the user taps a friend
+- **THEN** that friend's profile opens, as before
+
+### Requirement: Steam Web API Key
+When Steam refuses the Web API key (a wrong, revoked or never-activated key), the connected readings MUST become unavailable
+with `Steam rejected the API key; check it in Settings` and the provider MUST call Steam no more until the key changes. When
+Steam cannot be reached, the connected readings are stale with their last values and the provider retries with the usual
+back-off. The key lives in Windows Credential Manager or the environment variable, never in the configuration file or the log.
+
+#### Scenario: A wrong key
+- **WHEN** the user pastes a key Steam does not accept
+- **THEN** the connected readings say Steam rejected the key, local readings keep working, and Steam is not called again until the key is changed
 

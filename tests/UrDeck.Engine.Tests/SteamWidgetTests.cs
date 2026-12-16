@@ -223,16 +223,51 @@ public sealed class SteamWidgetTests : IDisposable
         var (widget, host) = Widget(4, 2);
         using var connected = Paint(widget, 4, 2);
 
-        _source.Readings["steam:friends/online"] = Reading.Unavailable("Connect Steam in Settings");
-        _source.Readings["steam:friends/playing"] = Reading.Unavailable("Connect Steam in Settings");
-        _source.Readings["steam:me/state"] = Reading.Unavailable("Connect Steam in Settings");
+        _source.Readings["steam:friends/online"] = Reading.Unavailable("Steam needs setup");
+        _source.Readings["steam:friends/playing"] = Reading.Unavailable("Steam needs setup");
+        _source.Readings["steam:me/state"] = Reading.Unavailable("Steam needs setup");
         using var notConnected = Paint(widget, 4, 2);
 
         Assert.False(SameImage(connected, notConnected));
         Assert.True(HasInk(notConnected));
-        // Only the card answers a tap: there are no friends to open.
+        // The card still opens the friends list; the notice where the friends were opens Steam's page in the editor, never the client.
         string?[] taps = Sweep(widget, host, 1100, 550).Where(t => t.Target != null).Select(t => t.Target).Distinct().ToArray();
-        Assert.Equal([SteamWidget.FriendsTarget], taps);
+        Assert.Equal([SteamWidget.FriendsTarget, SteamWidget.SettingsTarget], taps);
+        Assert.Equal("urdeck://settings/providers/steam", SteamWidget.SettingsTarget);
+        Assert.Equal(SteamWidget.SettingsTarget, Sweep(widget, host, 1100, 550).Last(t => t.Target != null).Target);
+    }
+
+    [Fact]
+    public void APrivateFriendsList_IsNotASetupNotice_SoATapThereDoesNothing()
+    {
+        var (widget, host) = Widget(4, 2);
+        const string reason = "Your Steam friends list is private; make it public to show friends";
+        _source.Readings["steam:friends/online"] = Reading.Unavailable(reason);
+        _source.Readings["steam:friends/playing"] = Reading.Unavailable(reason);
+        using var bitmap = Paint(widget, 4, 2);
+
+        Assert.DoesNotContain(SteamWidget.SettingsTarget, Sweep(widget, host, 1100, 550).Select(t => t.Target));
+    }
+
+    [Fact]
+    public void WhenSteamIsNotInstalled_ATapOnTheCardOpensSteamsSettings_AndNeverTheClient()
+    {
+        var (widget, host) = Widget(2, 1);
+        _source.Readings["steam:client/running"] = Reading.Unavailable("Steam is not installed on this PC");
+        using var bitmap = Paint(widget, 2, 1);
+
+        string?[] taps = Sweep(widget, host, 550, 275).Where(t => t.Target != null).Select(t => t.Target).Distinct().ToArray();
+
+        Assert.Equal([SteamWidget.SettingsTarget], taps);
+    }
+
+    [Fact]
+    public void WhenSteamIsConnected_NoTapLeadsToSettings()
+    {
+        var (widget, host) = Widget(4, 2);
+        using var bitmap = Paint(widget, 4, 2);
+
+        Assert.DoesNotContain(SteamWidget.SettingsTarget, Sweep(widget, host, 1100, 550).Select(t => t.Target));
     }
 
     [Fact]

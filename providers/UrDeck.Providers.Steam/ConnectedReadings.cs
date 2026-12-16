@@ -25,7 +25,7 @@ internal sealed class ConnectedReadings(
     internal const string FriendsOnline = "friends/online";
     internal const string FriendsPlaying = "friends/playing";
 
-    internal const string NotConnected = "Connect Steam in Settings";
+    internal const string NotConnected = "Steam needs setup";
     internal const string Rejected = "Steam rejected the API key; check it in Settings";
     internal const string NoSteamId = "Enter your SteamID in Settings";
     internal const string FriendsPrivate = "Your Steam friends list is private; make it public to show friends";
